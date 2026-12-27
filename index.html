@@ -3,175 +3,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MiniTube</title>
+<title>MyTube</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: #0f0f0f; color: #fff; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 20px; background: #181818; border-bottom: 1px solid #303030;
-    position: sticky; top: 0; z-index: 10;
+  body { background: #0f0f0f; color: #fff; padding: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  header h1 { color: #ff0000; font-size: 26px; }
+  .upload-box {
+    background: #181818; padding: 16px; border-radius: 10px; margin-bottom: 24px;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
   }
-  .logo { font-size: 22px; font-weight: bold; color: #ff0000; letter-spacing: 1px; }
-  .search {
-    flex: 1; max-width: 500px; margin: 0 20px; display: flex;
+  .upload-box input[type=text] {
+    padding: 8px 12px; background: #121212; border: 1px solid #303030;
+    color: #fff; border-radius: 6px; flex: 1; min-width: 200px;
   }
-  .search input {
-    flex: 1; padding: 8px 12px; background: #121212; border: 1px solid #303030;
-    color: #fff; border-radius: 20px 0 0 20px; outline: none;
+  .upload-box input[type=file] { color: #fff; }
+  .upload-box button {
+    padding: 8px 16px; background: #ff0000; border: none; color: #fff;
+    border-radius: 6px; cursor: pointer; font-weight: bold;
   }
-  .search button {
-    padding: 8px 16px; background: #303030; border: none; color: #fff;
-    border-radius: 0 20px 20px 0; cursor: pointer;
-  }
-  .layout { display: flex; }
-  aside {
-    width: 200px; min-height: calc(100vh - 56px); background: #181818;
-    padding: 12px; border-right: 1px solid #303030;
-  }
-  aside a {
-    display: block; color: #ddd; text-decoration: none; padding: 8px 10px;
-    border-radius: 8px; margin-bottom: 4px;
-  }
-  aside a:hover { background: #272727; }
-  main { flex: 1; padding: 20px; }
+  .upload-box button:hover { background: #cc0000; }
   .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 20px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px;
   }
   .card {
-    background: #181818; border-radius: 12px; overflow: hidden;
-    cursor: pointer; transition: transform .15s;
+    background: #181818; border-radius: 10px; overflow: hidden;
   }
-  .card:hover { transform: scale(1.03); }
-  .thumb {
-    width: 100%; height: 145px; background: #222;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 36px; color: #555;
+  .card video {
+    width: 100%; height: 150px; background: #000; object-fit: cover; display: block;
   }
   .info { padding: 10px; }
-  .info h3 { font-size: 15px; margin-bottom: 4px; }
-  .info p { font-size: 12px; color: #aaa; }
-  #player {
-    display: none; max-width: 900px; margin: 0 auto;
+  .info h3 { font-size: 15px; margin-bottom: 8px; word-break: break-word; }
+  .info button {
+    background: #c62828; border: none; color: #fff; padding: 6px 12px;
+    border-radius: 6px; cursor: pointer; font-size: 12px;
   }
-  #player video {
-    width: 100%; border-radius: 10px; background: #000;
-  }
-  #player h2 { margin: 12px 0 4px; }
-  #player p { color: #aaa; font-size: 13px; }
-  .back {
-    margin-bottom: 12px; background: #303030; color: #fff;
-    border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer;
-  }
+  .info button:hover { background: #e53935; }
+  .empty { color: #888; margin-top: 20px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">▶ MiniTube</div>
-  <div class="search">
-    <input type="text" placeholder="Search videos...">
-    <button>Search</button>
-  </div>
+  <h1>▶ MyTube</h1>
 </header>
 
-<div class="layout">
-  <aside>
-    <a href="#" onclick="showHome()">🏠 Home</a>
-    <a href="#" onclick="showHome()">🔥 Trending</a>
-    <a href="#" onclick="showHome()">🎮 Gaming</a>
-    <a href="#" onclick="showHome()">🎵 Music</a>
-  </aside>
-
-  <main>
-    <div id="home">
-      <div class="grid" id="videoGrid"></div>
-    </div>
-
-    <div id="player">
-      <button class="back" onclick="showHome()">← Back</button>
-      <video id="videoEl" controls></video>
-      <h2 id="videoTitle"></h2>
-      <p id="videoDesc"></p>
-    </div>
-  </main>
+<div class="upload-box">
+  <input id="videoName" type="text" placeholder="Video name...">
+  <input id="videoFile" type="file" accept="video/*">
+  <button onclick="uploadVideo()">Upload</button>
 </div>
 
-<script>
-const videos = [
-  {
-    title: "Geometry Dash - Stereo Madness",
-    desc: "Classic level gameplay",
-    thumb: "🎮",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  },
-  {
-    title: "KingSammelot Stream Highlights",
-    desc: "GD building moments",
-    thumb: "🐱",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  },
-  {
-    title: "Relaxing Music Mix",
-    desc: "Chill beats",
-    thumb: "🎵",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  },
-  {
-    title: "Chromebook Linux Tips",
-    desc: "Terminal tricks",
-    thumb: "💻",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  },
-  {
-    title: "Minecraft Parkour",
-    desc: "Epic jumps",
-    thumb: "🧱",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  },
-  {
-    title: "MeowSynth Demo",
-    desc: "Cat synthesizer",
-    thumb: "🐈",
-    src: "https://www.w3schools.com/html/mov_bbb.mp4"
-  }
-];
+<div id="videoGrid" class="grid"></div>
+<p id="emptyMsg" class="empty" style="display:none;">No videos uploaded yet.</p>
 
-function renderGrid() {
+<script>
+const DB_NAME = "mytube_db";
+const STORE = "videos";
+let db;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        d.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+      }
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function addVideo(name, blob) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const req = store.add({ name, blob, created: Date.now() });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function getAllVideos() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const store = tx.objectStore(STORE);
+    const req = store.getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function deleteVideo(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const store = tx.objectStore(STORE);
+    const req = store.delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function uploadVideo() {
+  const nameInput = document.getElementById("videoName");
+  const fileInput = document.getElementById("videoFile");
+  const name = nameInput.value.trim();
+  const file = fileInput.files[0];
+
+  if (!name) { alert("Enter a video name"); return; }
+  if (!file) { alert("Choose a video file"); return; }
+
+  await addVideo(name, file);
+  nameInput.value = "";
+  fileInput.value = "";
+  renderVideos();
+}
+
+async function renderVideos() {
   const grid = document.getElementById("videoGrid");
+  const empty = document.getElementById("emptyMsg");
   grid.innerHTML = "";
-  videos.forEach((v, i) => {
+
+  const videos = await getAllVideos();
+
+  if (videos.length === 0) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  videos.forEach(v => {
+    const url = URL.createObjectURL(v.blob);
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      <div class="thumb">${v.thumb}</div>
+      <video src="${url}" controls></video>
       <div class="info">
-        <h3>${v.title}</h3>
-        <p>${v.desc}</p>
+        <h3>${v.name}</h3>
+        <button onclick="removeVideo(${v.id})">Delete</button>
       </div>`;
-    card.onclick = () => playVideo(i);
     grid.appendChild(card);
   });
 }
 
-function playVideo(i) {
-  document.getElementById("home").style.display = "none";
-  document.getElementById("player").style.display = "block";
-  const v = videos[i];
-  document.getElementById("videoEl").src = v.src;
-  document.getElementById("videoTitle").textContent = v.title;
-  document.getElementById("videoDesc").textContent = v.desc;
-  document.getElementById("videoEl").play();
+async function removeVideo(id) {
+  await deleteVideo(id);
+  renderVideos();
 }
 
-function showHome() {
-  document.getElementById("player").style.display = "none";
-  document.getElementById("home").style.display = "block";
-  document.getElementById("videoEl").pause();
-}
-
-renderGrid();
+openDB().then(renderVideos);
 </script>
 </body>
 </html>
